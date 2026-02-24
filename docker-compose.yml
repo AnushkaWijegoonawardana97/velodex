@@ -1,0 +1,13 @@
+services:
+  velodex:
+    build: .
+    image: velodex:latest
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./config:/app/config
+      - ./cache:/app/cache
+      - ./reports:/app/reports
+    env_file:
+      - .env
+    restart: unless-stopped

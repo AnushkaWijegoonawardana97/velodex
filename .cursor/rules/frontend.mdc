@@ -1,0 +1,66 @@
+# Cursor Rules — Frontend (Templates + CSS)
+
+Applies to: `templates/**/*.html`, `static/**/*.css`, `static/**/*.js`
+
+## Design System (strictly enforced)
+```css
+--bg-primary:    #0d0d0d;
+--bg-secondary:  #141414;
+--bg-elevated:   #1a1a1a;
+--bg-card:       #1e1e1e;
+--text-primary:  #e0e0e0;
+--text-muted:    #888888;
+--text-dim:      #555555;
+--accent-green:  #00ff41;
+--accent-cyan:   #00bcd4;
+--accent-yellow: #ffcc00;
+--accent-red:    #ff4444;
+--border:        #2a2a2a;
+--border-accent: #333333;
+--font-mono:     'JetBrains Mono', 'Fira Code', monospace;
+--font-ui:       'Inter', system-ui, sans-serif;
+```
+
+## Jinja2 Template Rules
+- Always extend `base.html`: `{% extends "base.html" %}`
+- Use `{% block title %}`, `{% block content %}`, `{% block scripts %}`
+- Pass `request` object in every TemplateResponse context dict
+- Use `{{ url_for('static', path='css/main.css') }}` for static assets
+- Dates: format in template with `{{ date | strftime('%d %b %Y') }}`
+
+## HTML Conventions
+- Semantic HTML5 elements (`<main>`, `<nav>`, `<section>`, `<article>`)
+- All data tables use class `velo-table`
+- Stat cards use class `velo-card`
+- Status badges: `velo-badge velo-badge--win`, `velo-badge--podium`, `velo-badge--dnf`
+- Section headers use class `velo-section-header`
+
+## JavaScript Rules
+- Vanilla JS only — no jQuery, no frameworks
+- All JS in `static/js/app.js` unless chunk-specific (e.g. `setup-wizard.js`)
+- Use `fetch()` API for async calls
+- Polling pattern for run-now progress:
+```javascript
+async function pollRunStatus(runId) {
+    const interval = setInterval(async () => {
+        const res = await fetch(`/api/run/status/${runId}`);
+        const data = await res.json();
+        if (data.status === 'complete' || data.status === 'error') {
+            clearInterval(interval);
+            updateUI(data);
+        }
+    }, 2000);
+}
+```
+
+## CLI Aesthetic Components
+Every page must feel like a terminal. Key patterns:
+- Use `>` or `▶` as bullet/list markers
+- Prefer monospace font for all race data, times, positions
+- Green `#00ff41` for wins/positive values
+- Cyan `#00bcd4` for headings and labels
+- Yellow `#ffcc00` for warnings and upcoming races
+- Red `#ff4444` for DNF/errors
+- Borders: 1px solid `#2a2a2a` (subtle grid lines)
+- No rounded corners on data tables (sharp terminal feel)
+- Box-shadow: `0 0 10px rgba(0,255,65,0.05)` on cards (subtle green glow)

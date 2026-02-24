@@ -1,0 +1,65 @@
+# Velodex — Cursor AI Project Rules
+
+## Project Overview
+Velodex is a personal UCI road cycling race intelligence app.
+- **Stack:** Python 3.11, FastAPI, Jinja2, pydantic v2, pandas, Rich, WeasyPrint, APScheduler, Docker
+- **Author:** Anushka Wijegoonawardana
+- **Full context:** Always read `CLAUDE.md` at the project root before making any changes.
+- **Full requirements:** `docs/srs/Velodex_SRS_v3.1.md`
+
+## Behaviour Rules
+
+### Always
+- Read `CLAUDE.md` before starting any task in this project.
+- Use **pydantic v2** syntax: `model_dump()`, `model_validate()`, `Field()`.
+- Add **type hints** to every function signature.
+- Use `logging.getLogger(__name__)` — never use bare `print()` for app output.
+- Use `asyncio.to_thread()` to wrap all blocking I/O inside async FastAPI routes.
+- Write or update the corresponding test in `tests/test_chunk*.py` for every change.
+- Keep files under 300 lines — split into sub-modules if exceeded.
+- Use **Black** code formatting style.
+
+### Never
+- Never use `dict()` or `.dict()` — use `model_dump()` instead (pydantic v2).
+- Never hard-code API keys, secrets, or credentials.
+- Never use `print()` for logging — use the `logging` module.
+- Never install or use React, Vue, or any JS framework — UI is Jinja2 server-side rendered.
+- Never add a database (SQLite, Postgres, etc.) — all persistence is JSON files.
+- Never make the PDF or terminal output optional — they run on every digest.
+- Never change the env var prefix from `VELODEX_`.
+
+### Architecture Decisions (do not override)
+- PDF generation (WeasyPrint) runs on **every** digest run — not a flag.
+- Terminal output (Rich) runs on **every** digest run — not a flag.
+- Cron is **disabled by default** — user enables via Settings page.
+- All JSON cache lives in `cache/`, all PDFs in `reports/`, config in `config/`.
+
+## File Naming Conventions
+- Python modules: `snake_case.py`
+- Templates: `snake_case.html`
+- Test files: `test_chunk{N}_{feature}.py`
+- Agent docs: `chunk-{NN}-{feature}.md`
+- Skill docs: `skill-{topic}.md`
+
+## Testing
+- Framework: **pytest** + **pytest-asyncio** + **httpx** (for FastAPI routes)
+- Every chunk must have green tests before the next chunk starts.
+- Run: `pytest tests/test_chunk{N}_*.py -v`
+
+## CSS / Frontend Style Guide
+- Background: `#0d0d0d` | Primary text: `#e0e0e0`
+- Accent green: `#00ff41` | Accent cyan: `#00bcd4` | Warning: `#ffcc00`
+- Font: JetBrains Mono (data/tables), Inter (prose)
+- No external CSS frameworks (no Bootstrap, no Tailwind CDN) — custom CSS only.
+- All styles in `static/css/main.css`.
+
+## Chunk Build Order
+Build and test chunks in sequence — do not skip ahead:
+1. `docs/agents/chunk-01-foundation.md`
+2. `docs/agents/chunk-02-fetcher.md`
+3. `docs/agents/chunk-03-parser.md`
+4. `docs/agents/chunk-04-aggregator.md`
+5. `docs/agents/chunk-05-reporter.md`
+6. `docs/agents/chunk-06-webui.md`
+7. `docs/agents/chunk-07-scheduler.md`
+8. `docs/agents/chunk-08-integration.md`
