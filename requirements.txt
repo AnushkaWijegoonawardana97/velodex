@@ -12,7 +12,7 @@ pydantic==2.10.3
 pydantic-settings==2.6.1
 pyyaml==6.0.2
 rich==13.9.4
-weasyprint==63.1
+weasyprint==68.0
 openai==1.57.2
 python-dateutil==2.9.0.post0
 httpx==0.28.1
